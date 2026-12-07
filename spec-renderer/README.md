@@ -1,32 +1,16 @@
-# Spec renderer
+# Jelly frontend preview
 
-The main view is a Material UI chat. Send a message with the Send button or
-Enter (Shift+Enter adds a new line). Responses appear as text, with JSON formatted
-for readability. A response with `"visualization": "map"` displays a map beside
-the chat (below it on small screens). Each response replaces the current map;
-responses without a map visualization, including errors, clear it.
+Run `npm install` and `npm run dev` from this directory. Use `npm run build`,
+`npm run lint`, and `npm test` to validate the frontend.
 
-The current backend returns location names without coordinates. These appear
-in the chat response beside a world map. Locations with numeric `lat` and `lng` fields appear as
-markers, and the map fits the latest response's coordinates automatically.
+The preview renders the local examples in `src/sampleSpec.js`. Toggle between
+the dinner plan and a specification without locations. The Home panel displays
+the root task's visible attributes; entity references and arrays open Entity
+panels, with Back navigation. A map appears when reachable location attributes
+contain valid coordinates. Short text, paragraph, number, time, location,
+references, and arrays are supported.
 
-Start the Flask API from the repository root in the configured Python environment
-(Ollama must also be running):
-
-```sh
-python -m flask --app api.app run --port 5000
-```
-
-Start the frontend from this directory:
-
-```sh
-npm install
-npm run dev
-```
-
-The chat sends `POST /locations` with JSON `{ "message": "your message" }`.
-Vite proxies it to `http://localhost:5000/locations` to avoid browser CORS issues.
-A deployed build needs its host to provide the same `/locations` proxy.
-Messages are kept in memory until the page is reloaded.
-
-Run `npm run lint` and `npm run build` to check the frontend.
+Chat and edits are deliberately disabled. The existing `/locations` endpoint
+only returns place names, but we need a dinner-plan specification or update operations,
+and is not connected to this preview. Backend contract, coordinate lookup,
+and update endpoints needed before the UI can load and save real plans.

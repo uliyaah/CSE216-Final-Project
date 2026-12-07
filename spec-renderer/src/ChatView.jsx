@@ -28,23 +28,29 @@ export default function ChatView({ onResponse }) {
         body: JSON.stringify({ message }),
       });
       const body = await response.text();
-      let text = body;
       let data = null;
       try {
         data = JSON.parse(body);
-        text = JSON.stringify(data, null, 2);
       } catch {
-        // Plain-text responses are displayed as received.
+        if (response.ok) throw new Error("The server returned an invalid JSON response.");
       }
 
       if (!response.ok) {
-        throw new Error(`Request failed (${response.status}).\n${text || response.statusText}`);
+        throw new Error(`Request failed (${response.status}).\n${body || response.statusText}`);
       }
 
       onResponse(data);
+      const names = Array.isArray(data?.locations)
+        ? data.locations
+          .map((location) => typeof location?.name === "string" ? location.name.trim() : "")
+          .filter(Boolean)
+        : [];
+      const text = names.length
+        ? `Restaurant suggestions:\n${names.map((name) => `• ${name}`).join("\n")}`
+        : "No restaurant suggestions were found.";
       setMessages((previous) => [
         ...previous,
-        { role: "Response", text: text || "The server returned an empty response." },
+        { role: "Response", text },
       ]);
     } catch (error) {
       onResponse(null);
@@ -71,7 +77,7 @@ export default function ChatView({ onResponse }) {
         aria-label="Chat messages"
         aria-live="polite"
         spacing={2}
-        sx={{ p: { xs: 2, sm: 3 }, height: "50vh", minHeight: 240, overflowY: "auto" }}
+        sx={{ p: { xs: 1.5, sm: 2 }, height: "35vh", minHeight: 180, overflowY: "auto" }}
       >
         {messages.length === 0 && (
           <Typography color="text.secondary">
@@ -96,8 +102,8 @@ export default function ChatView({ onResponse }) {
           <Typography role="status" color="text.secondary">Waiting for response…</Typography>
         )}
       </Stack>
-      <Box component="form" onSubmit={sendMessage} sx={{ p: 2, borderTop: 1, borderColor: "divider" }}>
-        <Stack spacing={2}>
+      <Box component="form" onSubmit={sendMessage} sx={{ p: 1.5, borderTop: 1, borderColor: "divider" }}>
+        <Stack spacing={1.5}>
           <TextField
             label="Message"
             placeholder="Ask about a location…"

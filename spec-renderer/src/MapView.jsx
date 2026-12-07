@@ -27,7 +27,7 @@ export default function MapView({ points }) {
           No coordinates were returned, so there are no markers to display yet.
         </Typography>
       )}
-      <MapContainer center={[20, 0]} zoom={2} style={{ height: 360, width: "100%" }}>
+      <MapContainer center={[20, 0]} zoom={2} style={{ height: 300, width: "100%" }}>
         <MapViewport points={points} />
         <TileLayer
           attribution="&copy; OpenStreetMap contributors"
