@@ -49,6 +49,8 @@ Python callers use `select_map(message, experimental=True)`. `--model` overrides
 the experimental slot/verification model; its classifier remains 8B.
 There are at most three model calls. Coordinates come from Photon or explicit
 input, never model recall. An unsupported condition can leave results empty.
+Category searches expand small or missing Photon extents to cover at least 3 km
+from the reference point in each cardinal direction; larger extents are preserved.
 
 Output is `null` or:
 

@@ -3,6 +3,7 @@
 import argparse
 from functools import lru_cache
 import json
+from math import cos, radians
 import re
 import time
 from urllib.parse import urlencode
@@ -12,6 +13,8 @@ import ollama
 from jsonschema import validate
 
 OPTIONS = {"temperature": 0, "seed": 42, "num_ctx": 4096, "num_predict": 256}
+NEARBY_RADIUS_KM = 3.0
+KM_PER_LATITUDE_DEGREE = 111.32
 
 MODEL = "qwen3:8b"
 EXPERIMENTAL_MODEL = "qwen3:4b-instruct"
@@ -162,6 +165,23 @@ def photon_search(**params):
         return json.load(response)["features"]
 
 
+def nearby_bbox(feature, radius_km=NEARBY_RADIUS_KM):
+    """Return a Photon bbox retaining the feature extent and a minimum nearby radius."""
+    lng, lat = feature["geometry"]["coordinates"]
+    extent = feature["properties"].get("extent")
+    if extent:
+        west, north, east, south = extent
+    else:
+        west = east = lng
+        south = north = lat
+
+    lat_delta = radius_km / KM_PER_LATITUDE_DEGREE
+    cos_lat = max(abs(cos(radians(lat))), 0.01)
+    lng_delta = radius_km / (KM_PER_LATITUDE_DEGREE * cos_lat)
+    return (f"{min(west, lng - lng_delta)},{min(south, lat - lat_delta)},"
+            f"{max(east, lng + lng_delta)},{max(north, lat + lat_delta)}")
+
+
 def run_experimental(message, context, model):
     decision, raw = call(message, EXPERIMENTAL_STATUS_PROMPT, STATUS_SCHEMA, MODEL)
     trace = [raw]
@@ -194,12 +214,9 @@ def run_experimental(message, context, model):
         if slot["role"] == "target":
             results[reference["id"]] = reference
         elif slot["category"] in CATEGORY_TAGS:
-            extent = features[0]["properties"].get("extent")
-            if not extent:
-                continue  # A point reference does not establish a search boundary.
-            west, north, east, south = extent
+            bbox = nearby_bbox(features[0])
             for feature in photon_search(include=CATEGORY_TAGS[slot["category"]],
-                    limit=slot["count"], bbox=f"{west},{south},{east},{north}"):
+                    limit=slot["count"], bbox=bbox):
                 candidate = record(feature, i, reference["id"])
                 if candidate["id"] != reference["id"]:
                     results[candidate["id"]] = candidate
@@ -259,6 +276,7 @@ def run(message, context_locations=None, model=None, experimental=False):
         trace.append(raw)
         names = list(dict.fromkeys(data["locations"]))
     result = {"visualization": "map", "locations": [{"name": name} for name in names]}
+    print(result)
     return (result if names else None), trace
 
 
