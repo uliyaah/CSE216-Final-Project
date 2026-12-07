@@ -41,7 +41,7 @@ def map_locations():
     message = data.get("message")
     context_locations = data.get("contextLocations")
 
-    locations_results = map_selector.select_map(message, context_locations, map_selector.MODEL)
+    locations_results = map_selector.select_map(message, context_locations, map_selector.EXPERIMENTAL_MODEL, experimental=True)
 
     if locations_results is None:
         return jsonify(error="No locations found in message"), 404
