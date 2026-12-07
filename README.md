@@ -2,6 +2,10 @@
 
 For our CSE 216 final project, we replicated Jelly, a system for creating generative, malleable user interfaces initially proposed in [this paper](https://dl.acm.org/doi/full/10.1145/3706598.3713285).
 
+## Video Demo
+
+https://github.com/user-attachments/assets/c39fe48c-d48c-4929-9595-37285e10fc50
+
 ## Tech Stack
 
 We used the following tech stack for our project:
